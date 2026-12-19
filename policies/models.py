@@ -1,6 +1,5 @@
 from django.db import models
 
-# Create your models here.
 class TimeStampModel(models.Model):
     created = models.DateTimeField(auto_now_add=True)
     modified = models.DateTimeField(auto_now=True)
@@ -8,18 +7,24 @@ class TimeStampModel(models.Model):
 
     class Meta:
         abstract = True
+    def __str__(self):
+        return self.name
 
 class Insurer(TimeStampModel):
     name = models.CharField(max_length=120, unique=True)
     irdaiCode = models.CharField(max_length=32, unique=True)
+    
     class Meta:
         ordering = ['name']
     def __str__(self):
         return self.name
+
 class Policy(TimeStampModel):
+    
     class Category(models.TextChoices):
         HEALTH = 'Health', 'health'
         TERM = 'TERM', 'Term'
+
     #Foreign Key 
     insurer = models.ForeignKey(Insurer, on_delete=models.CASCADE, related_name='policies')
 
@@ -40,4 +45,3 @@ class Policy(TimeStampModel):
         ]
     def __str__(self):
         return f'{self.insurer.name} - {self.name}'
-    
